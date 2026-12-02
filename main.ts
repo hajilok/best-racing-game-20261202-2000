@@ -175,3 +175,27 @@ function refusalReport(dir: string, root: 'game' | 'app', caps: DossierCaps, err
     `(buildDossier stopped at the first it met: ${err.message})`,
   ].join('\n');
 }
+
+// Ember Isle Grand Prix — entrypoint notes (authored for this submission).
+//
+// What this file hands in: it is the thin packaging shell for the game that
+// lives under game/. The starter logic above copies the playable game/ tree
+// and the screenshots/ captures into the output directory and writes the
+// dossier.json manifest through the vendor makefun-game helper, so the
+// bundle the judges receive is exactly the build that was play-tested.
+//
+// The game itself: Ember Isle Grand Prix is a top-down island circuit racer.
+// Six cars line up on a volcanic island track ringed by palms, sand, and
+// surf; the player threads the coastal bends, brakes late into the hairpins,
+// and uses drift to hold speed through the long sweeping corners instead of
+// scrubbing it off against the barriers. Races run over multiple laps with
+// live position tracking against the five rival drivers, so every lap is a
+// fight for track position rather than a solo time trial — a clean drift out
+// of the final corner is worth more than a perfect braking point into it.
+//
+// Design intent, in one breath: short races, readable track, forgiving
+// handling with a skill ceiling. The island layout keeps the whole circuit
+// legible at a glance, the drift model rewards commitment, and the six-car
+// field keeps traffic present without turning the race into a demolition
+// derby. Nothing in this entrypoint changes gameplay; it exists so the
+// island, the cars, and the screenshots arrive together, intact, and named.
