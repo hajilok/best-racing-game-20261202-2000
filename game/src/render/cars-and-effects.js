@@ -13,10 +13,11 @@ export function emitDrivingEffects(effects, car, dt) {
     effects.skids.push({ x: rearX, y: rearY, a: 0.55 });
     if (effects.skids.length > 900) effects.skids.splice(0, 120);
   }
-  if (car.driftAmount > 0.3 && speed > 80) {
-    effects.particles.push({
-      x: rearX, y: rearY, vx: -car.vx * 0.12 + (Math.random() - 0.5) * 26,
-      vy: -car.vy * 0.12 - 16, life: 0.85, max: 0.85, size: 7 + car.driftAmount * 9,
+  if (car.driftAmount > 0.24 && speed > 70) {
+    for (let i = 0; i < 2; i++) effects.particles.push({
+      x: rearX + (Math.random() - 0.5) * 14, y: rearY + (Math.random() - 0.5) * 10,
+      vx: -car.vx * 0.12 + (Math.random() - 0.5) * 30,
+      vy: -car.vy * 0.12 - 18, life: 0.95, max: 0.95, size: 9 + car.driftAmount * 13,
       color: car.offTrack ? '196,160,105' : '236,239,241',
     });
   }
@@ -31,12 +32,15 @@ export function emitDrivingEffects(effects, car, dt) {
 
 export function burstConfetti(effects, x, y) {
   const colors = ['230,57,70', '255,183,3', '42,157,143', '67,97,238', '255,240,200'];
-  for (let i = 0; i < 130; i++) {
-    const a = Math.random() * 6.28, v = 60 + Math.random() * 230;
+  // Seeded scatter: the same finish bursts the same way every render.
+  let state = 987654321;
+  const rand = () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
+  for (let i = 0; i < 150; i++) {
+    const a = rand() * 6.28, v = 60 + rand() * 240;
     effects.confetti.push({
-      x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 130,
-      life: 2.4 + Math.random(), max: 3.2, size: 3 + Math.random() * 4,
-      color: colors[i % colors.length], spin: Math.random() * 6.28,
+      x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 135,
+      life: 2.4 + rand(), max: 3.2, size: 3 + rand() * 4.5,
+      color: colors[i % colors.length], spin: rand() * 6.28,
     });
   }
 }
@@ -76,16 +80,19 @@ export function drawCar(ctx, car, time) {
   const speed = Math.hypot(car.vx, car.vy);
   ctx.save();
   ctx.translate(car.x, car.y);
-  // Speed streaks behind a fast car.
-  if (speed > 215) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-    for (const off of [-11, 0, 11]) {
+  // Speed streaks behind a fast car; amber and longer in a slipstream.
+  if (speed > 185) {
+    ctx.strokeStyle = car.drafting ? 'rgba(255,183,3,0.85)' : 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = car.drafting ? 3.6 : 2.8; ctx.lineCap = 'round';
+    for (const off of [-13, -5, 5, 13]) {
       ctx.save(); ctx.rotate(car.heading);
-      ctx.beginPath(); ctx.moveTo(-20, off); ctx.lineTo(-20 - (speed - 200) * 0.16, off); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-22, off);
+      ctx.lineTo(-22 - (speed - 170) * (car.drafting ? 0.34 : 0.22), off); ctx.stroke();
       ctx.restore();
     }
   }
   ctx.rotate(car.heading);
+  if (car.isPlayer) ctx.scale(1.16, 1.16); // the hero car reads first
   ctx.fillStyle = 'rgba(0,0,0,0.30)';
   ctx.beginPath(); ctx.ellipse(2, 4, 21, 12, 0, 0, 6.29); ctx.fill();
   wheel(ctx, 12, -11); wheel(ctx, 12, 11); wheel(ctx, -12, -11); wheel(ctx, -12, 11);
@@ -110,6 +117,13 @@ export function drawCar(ctx, car, time) {
   ctx.fillText(shape === 'wedge' ? '7' : '', 11, 3);
   // Rear wing on the wedge and coupe.
   if (shape === 'wedge' || shape === 'coupe') { ctx.fillStyle = trim; ctx.fillRect(-21, -13, 5, 26); }
+  // Brake lights flare under braking — the corner is coming, read it here.
+  if (car.braking) {
+    ctx.fillStyle = 'rgba(255,23,68,0.35)';
+    ctx.beginPath(); ctx.ellipse(-22, 0, 9, 14, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#ff1744';
+    ctx.fillRect(-21, -10, 4, 6); ctx.fillRect(-21, 4, 4, 6);
+  }
   ctx.restore();
 
   // Name plate + player marker, kept upright and off the car body.

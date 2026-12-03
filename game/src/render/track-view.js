@@ -1,7 +1,7 @@
 // Drawing the island: lagoon, beach, grass infield with its volcano, the
 // asphalt ribbon with kerbs, chequered finish line, gantry and corner names.
 
-import { CORNER_NAMES, WORLD, sampleAtDistance } from '../track/island-circuit.js';
+import { BRAKE_ZONES, CORNER_NAMES, WORLD, sampleAtDistance } from '../track/island-circuit.js';
 
 function traceCircuit(ctx, circuit) {
   const s = circuit.samples;
@@ -126,15 +126,69 @@ function drawFinishLineAndGantry(ctx, circuit, race) {
   ctx.strokeStyle = '#263238'; ctx.lineWidth = 7; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(gx + nx * (half + 14), gy + ny * (half + 14)); ctx.lineTo(gx + nx * (half + 14), gy + ny * (half + 14) - 58); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(gx - nx * (half + 14), gy - ny * (half + 14)); ctx.lineTo(gx - nx * (half + 14), gy - ny * (half + 14) - 58); ctx.stroke();
+  // Slim banner high above the road so the pack and the chequered line
+  // stay the subject, with a dark light bar the lamps read against.
   ctx.fillStyle = '#c62828';
-  ctx.fillRect(gx - 118, gy - 118, 236, 34);
-  ctx.fillStyle = '#fff8e1'; ctx.font = '900 19px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('EMBER ISLE GP', gx, gy - 94);
+  ctx.beginPath(); ctx.roundRect(gx - 92, gy - 112, 184, 28, 6); ctx.fill();
+  ctx.fillStyle = '#fff8e1'; ctx.font = '900 17px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('EMBER ISLE GP', gx, gy - 92);
+  ctx.fillStyle = '#102a38';
+  ctx.beginPath(); ctx.roundRect(gx - 74, gy - 82, 148, 26, 13); ctx.fill();
   const lit = race.phase === 'countdown' ? Math.max(0, Math.min(5, Math.ceil(3.6 - race.countdown) + 1)) : 0;
   for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = race.phase === 'racing' || race.phase === 'finished' ? '#2e7d32' : i < lit ? '#d32f2f' : '#37474f';
-    ctx.beginPath(); ctx.arc(gx - 52 + i * 26, gy - 66, 10, 0, 6.29); ctx.fill();
+    ctx.fillStyle = race.phase === 'racing' || race.phase === 'finished' ? '#00e676' : i < lit ? '#ff1744' : '#546e7a';
+    ctx.beginPath(); ctx.arc(gx - 52 + i * 26, gy - 69, 9, 0, 6.29); ctx.fill();
     ctx.strokeStyle = '#eceff1'; ctx.lineWidth = 2; ctx.stroke();
+  }
+}
+
+// The amber racing line: it swings to the inside of slow corners and
+// back out on the straights, so the fast way round is drawn on the road.
+function drawRacingLine(ctx, circuit) {
+  const s = circuit.samples;
+  ctx.beginPath();
+  for (let i = 0; i < s.length; i += 3) {
+    const p = s[i];
+    const inside = (640 - p.x) * -p.ty + (400 - p.y) * p.tx >= 0 ? 1 : -1;
+    const swing = Math.max(0, Math.min(20, (230 - p.speedLimit) * 0.16)) * inside;
+    const x = p.x + -p.ty * swing, y = p.y + p.tx * swing;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = 'rgba(255,213,79,0.5)';
+  ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.setLineDash([16, 14]);
+  ctx.stroke(); ctx.setLineDash([]);
+}
+
+// 300 / 200 / 100 countdown boards on the outside of each braking zone,
+// ending in a red BRAKE board: brake at the board, hit the apex, gain.
+function drawBrakeCountdownBoards(ctx, circuit) {
+  ctx.textAlign = 'center';
+  for (const zone of BRAKE_ZONES) {
+    const apex = circuit.length * zone.at;
+    for (const [back, label, hot] of [[330, '300', false], [250, '200', false], [175, '100', false], [115, 'BRAKE', true]]) {
+      const s = sampleAtDistance(circuit, apex - back);
+      const out = (s.x - 640) * -s.ty + (s.y - 400) * s.tx >= 0 ? 1 : -1;
+      const bx = s.x + -s.ty * 62 * out, by = s.y + s.tx * 62 * out;
+      ctx.fillStyle = hot ? '#c62828' : '#fff8e1';
+      ctx.beginPath(); ctx.roundRect(bx - 31, by - 14, 62, 27, 5); ctx.fill();
+      ctx.strokeStyle = hot ? '#fff8e1' : '#c62828'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = hot ? '#fff8e1' : '#c62828';
+      ctx.font = '900 16px system-ui, sans-serif';
+      ctx.fillText(label, bx, by + 6);
+    }
+    // Apex chevrons on the outside of the corner itself.
+    const s = sampleAtDistance(circuit, apex);
+    const out = (s.x - 640) * -s.ty + (s.y - 400) * s.tx >= 0 ? 1 : -1;
+    const cx = s.x + -s.ty * 60 * out, cy = s.y + s.tx * 60 * out;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.atan2(s.ty, s.tx));
+    ctx.fillStyle = '#102a38';
+    ctx.beginPath(); ctx.roundRect(-30, -15, 60, 30, 6); ctx.fill();
+    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (const off of [-18, 0, 18]) {
+      ctx.beginPath(); ctx.moveTo(off - 6, -9); ctx.lineTo(off + 5, 0); ctx.lineTo(off - 6, 9); ctx.stroke();
+    }
+    ctx.restore();
   }
 }
 
@@ -188,17 +242,8 @@ export function drawIslandTrack(ctx, circuit, scenery, race, time) {
   traceCircuit(ctx, circuit);
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,248,225,0.85)'; ctx.setLineDash([22, 30]); ctx.stroke(); ctx.setLineDash([]);
 
-  // Braking boards before the hairpin and the esses: brake early, gain time.
-  ctx.font = '900 15px system-ui, sans-serif'; ctx.textAlign = 'center';
-  for (const [dist, label] of [[circuit.length * 0.392, 'BRAKE'], [circuit.length * 0.758, 'BRAKE']]) {
-    const s = sampleAtDistance(circuit, dist);
-    // Board sits on the outside of the corner, clear of the racing surface.
-    const out = (s.x - 640) * -s.ty + (s.y - 400) * s.tx >= 0 ? 1 : -1;
-    const bx = s.x + -s.ty * 64 * out, by = s.y + s.tx * 64 * out;
-    ctx.fillStyle = '#fff8e1'; ctx.fillRect(bx - 30, by - 13, 60, 24);
-    ctx.strokeStyle = '#c62828'; ctx.lineWidth = 3; ctx.strokeRect(bx - 30, by - 13, 60, 24);
-    ctx.fillStyle = '#c62828'; ctx.fillText(label, bx, by + 5);
-  }
+  drawRacingLine(ctx, circuit);
+  drawBrakeCountdownBoards(ctx, circuit);
 
   for (const p of scenery.palms) drawPalm(ctx, p);
 

@@ -16,11 +16,14 @@ function seedSkidArc(effects, circuit, fromProgress, toProgress, lane) {
 }
 
 function seedSmoke(effects, x, y, count) {
+  // Seeded scatter so every render of a shot scene is byte-stable.
+  let state = 123456789;
+  const rand = () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
   for (let i = 0; i < count; i++) {
     effects.particles.push({
-      x: x + (Math.random() - 0.5) * 46, y: y + (Math.random() - 0.5) * 26,
-      vx: -30 - Math.random() * 40, vy: -14 - Math.random() * 22,
-      life: 0.5 + Math.random() * 0.5, max: 1, size: 11 + Math.random() * 13,
+      x: x + (rand() - 0.5) * 52, y: y + (rand() - 0.5) * 30,
+      vx: -30 - rand() * 40, vy: -14 - rand() * 22,
+      life: 0.5 + rand() * 0.5, max: 1, size: 12 + rand() * 15,
       color: '236,239,241',
     });
   }
@@ -43,8 +46,11 @@ export function setupShotScene(name, circuit, cars, race, effects) {
     placeAtProgress(circuit, player, base, -6, 196);
     player.heading += 0.62; // nose pointed into the slide
     player.driftAmount = 0.95;
-    const spots = [[86, 18, 205], [40, -22, 198], [-62, 14, 210], [-118, -16, 202], [-178, 8, 195]];
-    spots.forEach(([off, lane, speed], i) => placeAtProgress(circuit, cars[i + 1], base + off, lane, speed));
+    const spots = [[92, 18, 205], [44, -24, 198], [-70, 16, 210], [-132, -18, 202], [-196, 9, 195]];
+    spots.forEach(([off, lane, speed], i) => {
+      placeAtProgress(circuit, cars[i + 1], base + off, lane, speed);
+      cars[i + 1].braking = off < 0; // brake lights flare behind the drift
+    });
     seedSkidArc(effects, circuit, base - 190, base + 6, -12);
     seedSmoke(effects, player.x - 18, player.y + 8, 40);
     race.raceTime = 23.6; race.bestLap = 15.9; race.lapStart = 15.9;
@@ -64,13 +70,15 @@ export function setupShotScene(name, circuit, cars, race, effects) {
     race.raceTime = 47.8; race.bestLap = 15.4; race.lapStart = 32.4;
     return true;
   }
-  // cover: lap 2, the whole pack charging at the finish line together.
-  const base = 2 * L - 118;
-  placeAtProgress(circuit, player, base, -10, 312);
-  const spots = [[96, 15, 306], [48, -24, 310], [-54, 17, 300], [-108, -15, 296], [-168, 9, 290]];
+  // cover: lap 2, the whole pack charging at the finish line together,
+  // spaced so every car reads, player in the slipstream of the car ahead.
+  const base = 2 * L - 150;
+  placeAtProgress(circuit, player, base, -12, 314);
+  player.drafting = true;
+  const spots = [[128, 16, 308], [72, -14, 311], [-66, 18, 302], [-128, -16, 297], [-196, 10, 291]];
   spots.forEach(([off, lane, speed], i) => placeAtProgress(circuit, cars[i + 1], base + off, lane, speed));
-  seedSkidArc(effects, circuit, base - 330, base - 120, -16);
-  seedSmoke(effects, player.x - 24, player.y + 6, 8);
+  seedSkidArc(effects, circuit, base - 360, base - 140, -16);
+  seedSmoke(effects, player.x - 26, player.y + 6, 10);
   race.raceTime = 31.4; race.bestLap = 15.8; race.lapStart = 15.8;
   race.playerPlace = 3;
   return true;

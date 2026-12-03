@@ -16,7 +16,8 @@ export function createCar(styleIndex, isPlayer) {
     style: CAR_STYLES[styleIndex], isPlayer,
     x: 0, y: 0, vx: 0, vy: 0, heading: 0,
     sampleIndex: 0, progress: 0, lap: 1, finished: false, finishTime: 0,
-    driftAmount: 0, offTrack: false, scrape: 0, skill: 0.94 + styleIndex * 0.012,
+    driftAmount: 0, offTrack: false, scrape: 0, braking: false, drafting: false,
+    skill: 0.955 + styleIndex * 0.009,
     lane: 0, laneTarget: 0, wobbleSeed: styleIndex * 1.7 + 0.6,
   };
 }
@@ -41,8 +42,9 @@ export function stepCarPhysics(car, controls, dt) {
 
   const topSpeed = car.offTrack ? 150 : 338;
   if (controls.throttle > 0) fwd += 265 * controls.throttle * dt * Math.max(0, 1 - fwd / (topSpeed + 60));
+  car.braking = controls.brake > 0 && fwd > 12;
   if (controls.brake > 0) {
-    if (fwd > 12) fwd -= 430 * controls.brake * dt;       // braking early wins corners
+    if (fwd > 12) fwd -= 510 * controls.brake * dt;       // braking early wins corners
     else fwd = Math.max(-95, fwd - 150 * controls.brake * dt); // reverse
   }
   if (controls.handbrake) fwd -= fwd * 0.85 * dt;
@@ -61,6 +63,29 @@ export function stepCarPhysics(car, controls, dt) {
   car.y += car.vy * dt;
   car.driftAmount = Math.min(1, Math.abs(lat) / 150);
   car.scrape = Math.max(0, car.scrape - dt * 2.2);
+}
+
+// Slipstream: tucked in behind another car on a straight, the tow pulls
+// you up to its bumper — the field stays close and passes get set up.
+export function applySlipstream(cars, dt) {
+  for (const car of cars) {
+    car.drafting = false;
+    const speed = Math.hypot(car.vx, car.vy);
+    if (speed < 170 || car.offTrack) continue;
+    const fx = Math.cos(car.heading), fy = Math.sin(car.heading);
+    for (const other of cars) {
+      if (other === car) continue;
+      const dx = other.x - car.x, dy = other.y - car.y;
+      const ahead = dx * fx + dy * fy;
+      const side = Math.abs(dx * -fy + dy * fx);
+      if (ahead > 34 && ahead < 118 && side < 20) {
+        car.drafting = true;
+        car.vx += fx * 150 * dt;
+        car.vy += fy * 150 * dt;
+        break;
+      }
+    }
+  }
 }
 
 // Soft circle collisions: rivals shove, spark, and lose a little speed

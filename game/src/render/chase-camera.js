@@ -5,7 +5,7 @@
 
 import { WORLD } from '../track/island-circuit.js';
 
-export const CHASE_ZOOM = 1.6;
+export const CHASE_ZOOM = 1.45;
 
 // Where the camera wants to be this frame. Countdown keeps the whole
 // island in view; racing/finished chase the player with velocity lookahead.
@@ -59,8 +59,8 @@ export function drawMinimap(ctx, circuit, cars, player) {
   ctx.moveTo(sx(s[0].x), sy(s[0].y));
   for (let i = 3; i < s.length; i += 3) ctx.lineTo(sx(s[i].x), sy(s[i].y));
   ctx.closePath();
-  ctx.strokeStyle = '#37474f'; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.stroke();
-  ctx.strokeStyle = '#fff8e1'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]); ctx.stroke();
+  ctx.strokeStyle = '#37474f'; ctx.lineWidth = 10; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.strokeStyle = '#fff8e1'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]); ctx.stroke();
   ctx.setLineDash([]);
   // Finish tick across the ribbon at sample 0.
   const f = s[0];
@@ -72,7 +72,7 @@ export function drawMinimap(ctx, circuit, cars, player) {
   // One dot per car; the player gets a white ring so YOU is unmissable.
   for (const car of cars) {
     ctx.fillStyle = car.style.body;
-    ctx.beginPath(); ctx.arc(sx(car.x), sy(car.y), car.isPlayer ? 5.4 : 4.2, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx(car.x), sy(car.y), car.isPlayer ? 6.4 : 5, 0, 6.29); ctx.fill();
     ctx.strokeStyle = 'rgba(10,38,52,0.9)'; ctx.lineWidth = 1.4; ctx.stroke();
   }
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;

@@ -2,16 +2,17 @@
 [![rank](https://make.fun/badge/best-racing-game-20261202-2000/hajilok/best-racing-game-20261202-2000/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?ref=41fw6r6c)
 [![reward](https://make.fun/badge/best-racing-game-20261202-2000/hajilok/best-racing-game-20261202-2000/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?ref=41fw6r6c)
 
-# Ember Isle Grand Prix — three laps around a smoking volcano, five rivals, one hairpin that bites
+# Ember Isle Grand Prix — brake at the 100 board, slipstream the pack, drift the volcano hairpin
 
 A complete top-down circuit racer on a volcanic island: the Lagoon Straight,
 Lighthouse Bend, the Ember Hairpin and the Palm Esses, all on one memorable
 loop you can read at a glance. The start grid shows the whole island, then
 the chase camera dives in behind your car for the race while a live minimap
-keeps the full circuit and every rival on screen. You start last of six. The field brakes for
-corners, defends lanes, drifts, scrapes, and rubber-bands gently so the pack
-stays close for the whole race — brake early for the hairpin or watch Mira,
-Sol, Vesk, Pina and Oro drive away.
+keeps the full circuit and every rival on screen. You start last of six. The
+amber racing line and 300/200/100 brake countdown boards mark where time is
+won; the field brakes early, defends lanes, drifts, scrapes, slipstreams and
+rubber-bands so the pack stays close for the whole race — brake late for the
+hairpin or watch Mira, Sol, Vesk, Pina and Oro drive away.
 
 ## How to play
 
@@ -19,9 +20,10 @@ Sol, Vesk, Pina and Oro drive away.
   faster rotation, tyre smoke and skid marks, at a cost in speed.
 - **Mouse:** hold to drive toward the pointer; point behind the car to brake.
 - **R** restarts the Grand Prix, **P** pauses.
-- Three laps. Watch the lap counter, live race order, speed readout and
-  best-lap clock. Grass is slow and dusty — keep it on the asphalt, use the
-  BRAKE boards, and cross the chequered line under the gantry to finish.
+- Three laps. Watch the lap counter, live gaps in the race order, speed
+  readout and best-lap clock. Tuck in behind a rival for a slipstream tow,
+  brake at the countdown boards when BRAKE! flashes, and cross the chequered
+  line under the gantry to finish. Grass is slow and dusty.
 - Engine and skid sound starts on your first key press or click.
 
 ## Structure

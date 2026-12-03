@@ -3,7 +3,7 @@
 // drift and rubber-band so the field stays close to the chequered flag.
 
 import { WORLD, buildIslandCircuit } from './track/island-circuit.js';
-import { createCar, stepCarPhysics, collideField, carSpeedKmh } from './cars/car-physics.js';
+import { createCar, stepCarPhysics, collideField, carSpeedKmh, applySlipstream } from './cars/car-physics.js';
 import { rivalControls } from './cars/ai-field.js';
 import { createRaceState, placeOnGrid, updateProgressAndLaps } from './race/laps-and-finish.js';
 import { setupShotScene } from './race/shot-scenes.js';
@@ -83,6 +83,7 @@ function stepRace(dt) {
     stepCarPhysics(car, controls, dt);
     emitDrivingEffects(effects, car, dt);
   }
+  applySlipstream(cars, dt);
   collideField(cars);
   // Keep cars on the island.
   for (const car of cars) {
@@ -147,7 +148,18 @@ function frame(now) {
     ctx.fillText('DRIFT!', player.x, player.y + 56);
   }
   ctx.restore();
-  drawHud(ctx, race, player, cars);
+  // Peripheral speed streaks at full chat: velocity you can feel.
+  const kmhNow = carSpeedKmh(player);
+  if (kmhNow > 175 && race.phase === 'racing') {
+    ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.4, (kmhNow - 175) / 160)})`;
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const y = 120 + i * 96 + ((time * 260 + i * 53) % 44);
+      ctx.beginPath(); ctx.moveTo(6, y); ctx.lineTo(6 + kmhNow * 0.32, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(1274, y + 30); ctx.lineTo(1274 - kmhNow * 0.32, y + 30); ctx.stroke();
+    }
+  }
+  drawHud(ctx, race, player, cars, circuit);
   if (camera.zoom > 1.05) drawMinimap(ctx, circuit, cars, player);
   if (paused) {
     ctx.fillStyle = 'rgba(10,38,52,0.75)';

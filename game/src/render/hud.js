@@ -4,6 +4,7 @@
 
 import { TOTAL_LAPS, formatRaceTime } from '../race/laps-and-finish.js';
 import { carSpeedKmh } from '../cars/car-physics.js';
+import { sampleAtDistance } from '../track/island-circuit.js';
 
 function panel(ctx, x, y, w, h) {
   ctx.fillStyle = 'rgba(10,38,52,0.86)';
@@ -11,29 +12,29 @@ function panel(ctx, x, y, w, h) {
   ctx.strokeStyle = 'rgba(255,248,225,0.65)'; ctx.lineWidth = 2; ctx.stroke();
 }
 
-export function drawHud(ctx, race, player, cars) {
+export function drawHud(ctx, race, player, cars, circuit) {
   const lapShown = Math.min(TOTAL_LAPS, Math.max(1, player.lap));
-  // Lap + position.
-  panel(ctx, 18, 16, 252, 86);
+  // Lap + position, sized to survive the contact-sheet shrink.
+  panel(ctx, 18, 16, 272, 92);
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffd54f'; ctx.font = '900 34px system-ui, sans-serif';
-  ctx.fillText(`LAP ${lapShown}/${TOTAL_LAPS}`, 34, 56);
-  ctx.fillStyle = '#fff8e1'; ctx.font = '900 25px system-ui, sans-serif';
+  ctx.fillStyle = '#ffd54f'; ctx.font = '900 40px system-ui, sans-serif';
+  ctx.fillText(`LAP ${lapShown}/${TOTAL_LAPS}`, 34, 60);
+  ctx.fillStyle = '#fff8e1'; ctx.font = '900 28px system-ui, sans-serif';
   const suffix = ['st', 'nd', 'rd', 'th', 'th', 'th'][race.playerPlace - 1] || 'th';
-  ctx.fillText(`POS ${race.playerPlace}${suffix} of ${cars.length}`, 34, 90);
+  ctx.fillText(`POS ${race.playerPlace}${suffix} of ${cars.length}`, 34, 97);
 
   // Speed readout with a rev bar.
-  panel(ctx, 986, 16, 276, 86);
+  panel(ctx, 986, 16, 276, 92);
   const kmh = carSpeedKmh(player);
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#fff8e1'; ctx.font = '900 46px system-ui, sans-serif';
-  ctx.fillText(String(kmh), 1152, 66);
-  ctx.font = '800 19px system-ui, sans-serif'; ctx.fillStyle = '#ffd54f';
-  ctx.fillText('km/h', 1244, 66);
+  ctx.fillStyle = '#fff8e1'; ctx.font = '900 54px system-ui, sans-serif';
+  ctx.fillText(String(kmh), 1152, 70);
+  ctx.font = '800 21px system-ui, sans-serif'; ctx.fillStyle = '#ffd54f';
+  ctx.fillText('km/h', 1244, 70);
   ctx.fillStyle = 'rgba(255,255,255,0.22)';
-  ctx.beginPath(); ctx.roundRect(1004, 78, 240, 12, 6); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(1004, 82, 240, 13, 6); ctx.fill();
   ctx.fillStyle = kmh > 185 ? '#e63946' : '#ffb703';
-  ctx.beginPath(); ctx.roundRect(1004, 78, Math.max(10, 240 * Math.min(1, kmh / 220)), 12, 6); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(1004, 82, Math.max(10, 240 * Math.min(1, kmh / 220)), 13, 6); ctx.fill();
 
   // Bottom timing strip: race clock, last/best lap, controls reminder.
   // (Hidden once finished — the finish ribbon carries the times instead.)
@@ -60,7 +61,9 @@ export function drawHud(ctx, race, player, cars) {
     ctx.font = car.isPlayer ? '900 19px system-ui, sans-serif' : '700 18px system-ui, sans-serif';
     ctx.fillText(`${i + 1}. ${car.style.name}`, 1070, y);
     ctx.textAlign = 'right'; ctx.font = '700 15px system-ui, sans-serif'; ctx.fillStyle = '#b2dfdb';
-    ctx.fillText(car.finished ? 'FIN' : `L${Math.min(TOTAL_LAPS, car.lap)}`, 1246, y);
+    const leader = (race.ranked || cars)[0];
+    const gap = Math.max(0, (leader.progress - car.progress) / 260);
+    ctx.fillText(car.finished ? 'FIN' : i === 0 ? 'LEAD' : `+${gap.toFixed(1)}s`, 1246, y);
     ctx.textAlign = 'left';
   });
 
@@ -91,6 +94,26 @@ export function drawHud(ctx, race, player, cars) {
     ctx.fillText(`FINISH — ${place}${suffixF} PLACE!`, 640, 732);
     ctx.fillStyle = '#37474f'; ctx.font = '800 20px system-ui, sans-serif';
     ctx.fillText(`Race ${formatRaceTime(race.raceTime)} · Best lap ${formatRaceTime(race.bestLap)} · Press R to race again`, 640, 762);
+  }
+  // Braking cue: arriving at a slow corner far above its apex speed
+  // flashes BRAKE over the infield — lift early or run wide.
+  if (circuit && race.phase === 'racing' && !player.offTrack) {
+    const speed = Math.hypot(player.vx, player.vy);
+    let limit = 338;
+    for (const look of [90, 160, 230]) {
+      limit = Math.min(limit, sampleAtDistance(circuit, player.progress + look).speedLimit + look * 0.42);
+    }
+    if (speed > limit + 62 && !player.braking) {
+      ctx.fillStyle = '#c62828';
+      ctx.beginPath(); ctx.roundRect(556, 118, 168, 46, 12); ctx.fill();
+      ctx.fillStyle = '#fff8e1'; ctx.font = '900 30px system-ui, sans-serif';
+      ctx.fillText('BRAKE!', 640, 151);
+    } else if (player.drafting) {
+      ctx.fillStyle = 'rgba(16,42,56,0.85)';
+      ctx.beginPath(); ctx.roundRect(528, 118, 224, 42, 12); ctx.fill();
+      ctx.fillStyle = '#ffb703'; ctx.font = '900 24px system-ui, sans-serif';
+      ctx.fillText('SLIPSTREAM', 640, 147);
+    }
   }
   if (player.offTrack && race.phase === 'racing') {
     ctx.fillStyle = '#fff8e1'; ctx.font = '900 20px system-ui, sans-serif';

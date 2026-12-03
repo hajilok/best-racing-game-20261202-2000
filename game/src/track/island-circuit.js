@@ -15,9 +15,17 @@ const CONTROL_POINTS = [
 
 export const CORNER_NAMES = [
   { label: 'LAGOON STRAIGHT', x: 650, y: 742 },
-  { label: 'LIGHTHOUSE BEND', x: 1138, y: 402 },
-  { label: 'EMBER HAIRPIN', x: 792, y: 76 },
-  { label: 'PALM ESSES', x: 128, y: 330 },
+  { label: 'LIGHTHOUSE BEND', x: 1092, y: 402 },
+  { label: 'EMBER HAIRPIN', x: 688, y: 66 },
+  { label: 'PALM ESSES', x: 196, y: 330 },
+];
+
+// Braking zones as fractions of a lap: the two corners where braking
+// early, not late, is what gains time. Countdown boards count down to
+// each apex so the braking point is learnable, lap after lap.
+export const BRAKE_ZONES = [
+  { at: 0.5, name: 'EMBER HAIRPIN' },
+  { at: 0.8, name: 'PALM ESSES' },
 ];
 
 function catmullRom(p0, p1, p2, p3, t) {
@@ -57,6 +65,14 @@ export function buildIslandCircuit(samplesPerSpan = 36) {
     let turn = Math.abs(Math.atan2(b.ty, b.tx) - Math.atan2(a.ty, a.tx));
     if (turn > Math.PI) turn = 2 * Math.PI - turn;
     samples[i].speedLimit = Math.max(118, Math.min(335, 340 - turn * 330));
+  }
+  // Smooth the limits so a corner reads as one braking zone with one
+  // apex speed, not a flicker of fast/slow samples the field lurches at.
+  const raw = samples.map((s) => s.speedLimit);
+  for (let i = 0; i < samples.length; i++) {
+    let sum = 0;
+    for (let k = -14; k <= 14; k++) sum += raw[(i + k + samples.length) % samples.length];
+    samples[i].speedLimit = Math.max(122, Math.min(335, sum / 29));
   }
   return { samples, length: total, width: TRACK_WIDTH };
 }
