@@ -2,6 +2,7 @@
 // asphalt ribbon with kerbs, chequered finish line, gantry and corner names.
 
 import { BRAKE_ZONES, CORNER_NAMES, WORLD, sampleAtDistance } from '../track/island-circuit.js';
+import { drawBoostPads } from '../race/boost-pads.js';
 
 function traceCircuit(ctx, circuit) {
   const s = circuit.samples;
@@ -192,6 +193,46 @@ function drawBrakeCountdownBoards(ctx, circuit) {
   }
 }
 
+// The Lagoon grandstand: stepped terraces of seeded crowd dots under a
+// striped canopy, facing the finish straight — the race has witnesses.
+function drawGrandstand(ctx, time) {
+  const x = 540, y = 566, w = 208, rows = 5;
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(x + w / 2, y + 66, w / 2 + 8, 13, 0, 0, 6.29); ctx.fill();
+  for (let r = 0; r < rows; r++) {
+    ctx.fillStyle = ['#546e7a', '#607d8b', '#546e7a', '#607d8b', '#455a64'][r];
+    ctx.fillRect(x + r * 5, y + r * 11, w - r * 10, 12);
+  }
+  // Crowd: deterministic dots that bob as the pack comes past.
+  let state = 424242;
+  const rand = () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
+  const shirts = ['#e63946', '#ffb703', '#2a9d8f', '#4361ee', '#f4f1de', '#9b5de5'];
+  for (let r = 0; r < rows; r++) {
+    for (let i = 0; i < 26; i++) {
+      const cx = x + 12 + r * 5 + rand() * (w - 24 - r * 10);
+      const bob = Math.sin(time * 7 + cx * 0.14 + r) * 1.6;
+      ctx.fillStyle = shirts[Math.floor(rand() * shirts.length)];
+      ctx.beginPath(); ctx.arc(cx, y + r * 11 + 6 + bob, 3.1, 0, 6.29); ctx.fill();
+    }
+  }
+  // Striped canopy on two posts, pennant flags snapping above it.
+  ctx.strokeStyle = '#37474f'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x + 6, y + 58); ctx.lineTo(x + 6, y - 22); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + w - 6, y + 58); ctx.lineTo(x + w - 6, y - 22); ctx.stroke();
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 ? '#fff8e1' : '#c62828';
+    ctx.beginPath();
+    ctx.moveTo(x - 6 + i * (w + 12) / 8, y - 22);
+    ctx.lineTo(x - 6 + (i + 1) * (w + 12) / 8, y - 22);
+    ctx.lineTo(x - 6 + (i + 0.5) * (w + 12) / 8, y - 6);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(16,42,56,0.88)';
+  ctx.beginPath(); ctx.roundRect(x + w / 2 - 72, y + 58, 144, 21, 10); ctx.fill();
+  ctx.fillStyle = '#ffd54f'; ctx.font = '900 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('LAGOON STAND', x + w / 2, y + 73);
+}
+
 export function drawIslandTrack(ctx, circuit, scenery, race, time) {
   // Lagoon with sun glitter bands.
   const sea = ctx.createLinearGradient(0, 0, 0, WORLD.height);
@@ -243,7 +284,9 @@ export function drawIslandTrack(ctx, circuit, scenery, race, time) {
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,248,225,0.85)'; ctx.setLineDash([22, 30]); ctx.stroke(); ctx.setLineDash([]);
 
   drawRacingLine(ctx, circuit);
+  drawBoostPads(ctx, circuit, time);
   drawBrakeCountdownBoards(ctx, circuit);
+  drawGrandstand(ctx, time);
 
   for (const p of scenery.palms) drawPalm(ctx, p);
 

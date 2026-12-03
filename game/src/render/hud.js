@@ -108,6 +108,11 @@ export function drawHud(ctx, race, player, cars, circuit) {
       ctx.beginPath(); ctx.roundRect(556, 118, 168, 46, 12); ctx.fill();
       ctx.fillStyle = '#fff8e1'; ctx.font = '900 30px system-ui, sans-serif';
       ctx.fillText('BRAKE!', 640, 151);
+    } else if (player.boost > 0) {
+      ctx.fillStyle = '#e65100';
+      ctx.beginPath(); ctx.roundRect(552, 118, 176, 42, 12); ctx.fill();
+      ctx.fillStyle = '#fff8e1'; ctx.font = '900 25px system-ui, sans-serif';
+      ctx.fillText('BOOST!', 640, 148);
     } else if (player.drafting) {
       ctx.fillStyle = 'rgba(16,42,56,0.85)';
       ctx.beginPath(); ctx.roundRect(528, 118, 224, 42, 12); ctx.fill();

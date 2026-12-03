@@ -92,6 +92,19 @@ export function drawCar(ctx, car, time) {
     }
   }
   ctx.rotate(car.heading);
+  // Ember boost flame: a flickering orange tongue off the exhaust, so a
+  // pad surge reads in a still frame with no sound at all.
+  if (car.boost > 0) {
+    const flicker = 30 + Math.sin(time * 42 + car.x) * 9;
+    const flame = ctx.createLinearGradient(-20, 0, -20 - flicker, 0);
+    flame.addColorStop(0, 'rgba(255,213,79,0.95)');
+    flame.addColorStop(0.55, 'rgba(255,109,0,0.85)');
+    flame.addColorStop(1, 'rgba(255,61,0,0)');
+    ctx.fillStyle = flame;
+    ctx.beginPath();
+    ctx.moveTo(-19, -7); ctx.lineTo(-20 - flicker, 0); ctx.lineTo(-19, 7);
+    ctx.closePath(); ctx.fill();
+  }
   if (car.isPlayer) ctx.scale(1.16, 1.16); // the hero car reads first
   ctx.fillStyle = 'rgba(0,0,0,0.30)';
   ctx.beginPath(); ctx.ellipse(2, 4, 21, 12, 0, 0, 6.29); ctx.fill();

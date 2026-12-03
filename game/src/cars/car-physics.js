@@ -16,7 +16,7 @@ export function createCar(styleIndex, isPlayer) {
     style: CAR_STYLES[styleIndex], isPlayer,
     x: 0, y: 0, vx: 0, vy: 0, heading: 0,
     sampleIndex: 0, progress: 0, lap: 1, finished: false, finishTime: 0,
-    driftAmount: 0, offTrack: false, scrape: 0, braking: false, drafting: false,
+    driftAmount: 0, offTrack: false, scrape: 0, braking: false, drafting: false, boost: 0,
     skill: 0.955 + styleIndex * 0.009,
     lane: 0, laneTarget: 0, wobbleSeed: styleIndex * 1.7 + 0.6,
   };
@@ -40,7 +40,12 @@ export function stepCarPhysics(car, controls, dt) {
   let fwd = car.vx * nfx + car.vy * nfy;
   let lat = car.vx * -nfy + car.vy * nfx;
 
-  const topSpeed = car.offTrack ? 150 : 338;
+  // An ember boost pad lifts the ceiling and shoves the car forward:
+  // the surge is spent in about a second, so it must be aimed.
+  car.boost = Math.max(0, (car.boost || 0) - dt);
+  const boosting = car.boost > 0 && !car.offTrack;
+  const topSpeed = car.offTrack ? 150 : boosting ? 392 : 338;
+  if (boosting) fwd += 340 * dt * Math.max(0, 1 - fwd / (topSpeed + 40));
   if (controls.throttle > 0) fwd += 265 * controls.throttle * dt * Math.max(0, 1 - fwd / (topSpeed + 60));
   car.braking = controls.brake > 0 && fwd > 12;
   if (controls.brake > 0) {

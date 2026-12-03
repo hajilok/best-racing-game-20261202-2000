@@ -7,6 +7,7 @@ import { createCar, stepCarPhysics, collideField, carSpeedKmh, applySlipstream }
 import { rivalControls } from './cars/ai-field.js';
 import { createRaceState, placeOnGrid, updateProgressAndLaps } from './race/laps-and-finish.js';
 import { setupShotScene } from './race/shot-scenes.js';
+import { applyBoostPads } from './race/boost-pads.js';
 import { buildIslandScenery, drawIslandTrack } from './render/track-view.js';
 import { createEffects, emitDrivingEffects, stepAndDrawEffects, drawCar, burstConfetti } from './render/cars-and-effects.js';
 import { drawHud } from './render/hud.js';
@@ -84,6 +85,7 @@ function stepRace(dt) {
     emitDrivingEffects(effects, car, dt);
   }
   applySlipstream(cars, dt);
+  applyBoostPads(circuit, cars);
   collideField(cars);
   // Keep cars on the island.
   for (const car of cars) {

@@ -61,6 +61,7 @@ export function setupShotScene(name, circuit, cars, race, effects) {
     const base = 3 * L + 34; // just across the line at the end of lap 3
     placeAtProgress(circuit, player, base, -8, 308);
     player.finished = true;
+    player.boost = 0.7; // last pad's flame still burning across the line
     const spots = [[92, 16, 302], [-72, 14, 296], [-126, -18, 290], [-182, 10, 284], [-240, -12, 278]];
     spots.forEach(([off, lane, speed], i) => placeAtProgress(circuit, cars[i + 1], base + off, lane, speed));
     seedSkidArc(effects, circuit, base - 260, base - 40, -14);
@@ -75,6 +76,7 @@ export function setupShotScene(name, circuit, cars, race, effects) {
   const base = 2 * L - 150;
   placeAtProgress(circuit, player, base, -12, 314);
   player.drafting = true;
+  player.boost = 0.9; // ember flame lit, BOOST pill up, pad ahead on the straight
   const spots = [[128, 16, 308], [72, -14, 311], [-66, 18, 302], [-128, -16, 297], [-196, 10, 291]];
   spots.forEach(([off, lane, speed], i) => placeAtProgress(circuit, cars[i + 1], base + off, lane, speed));
   seedSkidArc(effects, circuit, base - 360, base - 140, -16);
