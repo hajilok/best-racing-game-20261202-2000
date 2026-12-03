@@ -4,7 +4,8 @@
 export function createInput(canvas, world) {
   const keys = new Set();
   const mouse = { down: false, x: 0, y: 0 };
-  const input = { keys, mouse, restartPressed: false, pausePressed: false, anyGesture: false };
+  const input = { keys, mouse, restartPressed: false, pausePressed: false, anyGesture: false,
+    view: { cx: world.width / 2, cy: world.height / 2, zoom: 1 } };
 
   addEventListener('keydown', (e) => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
@@ -17,8 +18,11 @@ export function createInput(canvas, world) {
 
   const toWorld = (e) => {
     const r = canvas.getBoundingClientRect();
-    mouse.x = (e.clientX - r.left) / r.width * world.width;
-    mouse.y = (e.clientY - r.top) / r.height * world.height;
+    // Screen -> logical 1280x800 -> world through the chase camera.
+    const lx = (e.clientX - r.left) / r.width * world.width;
+    const ly = (e.clientY - r.top) / r.height * world.height;
+    mouse.x = input.view.cx + (lx - world.width / 2) / input.view.zoom;
+    mouse.y = input.view.cy + (ly - world.height / 2) / input.view.zoom;
   };
   canvas.addEventListener('pointerdown', (e) => { mouse.down = true; toWorld(e); input.anyGesture = true; });
   canvas.addEventListener('pointermove', toWorld);

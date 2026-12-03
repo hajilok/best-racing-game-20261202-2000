@@ -10,6 +10,7 @@ import { setupShotScene } from './race/shot-scenes.js';
 import { buildIslandScenery, drawIslandTrack } from './render/track-view.js';
 import { createEffects, emitDrivingEffects, stepAndDrawEffects, drawCar, burstConfetti } from './render/cars-and-effects.js';
 import { drawHud } from './render/hud.js';
+import { chaseCameraTarget, stepChaseCamera, drawMinimap } from './render/chase-camera.js';
 import { createInput, readPlayerControls } from './input/keyboard-mouse.js';
 import { createEngineSound } from './audio/engine-sound.js';
 
@@ -31,6 +32,7 @@ const shotName = params.get('shot');
 const shotMode = ['cover', 'drift', 'field', 'finish'].includes(shotName);
 
 let paused = false;
+const camera = { cx: WORLD.width / 2, cy: WORLD.height / 2, zoom: 1 };
 let lastCountdownBeep = 9;
 
 function resetRace() {
@@ -40,6 +42,7 @@ function resetRace() {
   race.countdown = 3.6;
   race.raceTime = 0; race.lapStart = 0; race.bestLap = 0; race.lastLap = 0;
   race.message = ''; race.finalPlace = 0; race.playerPlace = 6;
+  camera.cx = WORLD.width / 2; camera.cy = WORLD.height / 2; camera.zoom = 1;
   effects.skids.length = 0; effects.particles.length = 0; effects.confetti.length = 0;
   updateProgressAndLaps(circuit, cars, race);
   status.textContent = 'Ember Isle Grand Prix. Three laps. Use arrow keys or WASD, space to drift.';
@@ -117,9 +120,18 @@ function frame(now) {
   const oy = (canvas.height - WORLD.height * scale) / 2;
   ctx.fillStyle = '#0b3b4d';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Chase camera: whole island for the start, dives in behind the player
+  // once racing so cars and speed fill the frame; minimap keeps the
+  // full circuit readable. Shot scenes snap straight to the framing.
+  stepChaseCamera(camera, chaseCameraTarget(player, race), shotMode ? 10 : dt);
+  input.view = camera;
   ctx.save();
   ctx.translate(ox, oy);
   ctx.scale(scale, scale);
+  ctx.save();
+  ctx.translate(WORLD.width / 2, WORLD.height / 2);
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.translate(-camera.cx, -camera.cy);
   // Off-track rumble shake.
   if (player.offTrack && race.phase === 'racing' && !shotMode) {
     ctx.translate((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);
@@ -128,7 +140,15 @@ function frame(now) {
   drawIslandTrack(ctx, circuit, scenery, race, time);
   stepAndDrawEffects(ctx, effects, shotMode ? dt * 0.25 : dt);
   for (const car of [...cars].sort((a, b) => a.y - b.y)) drawCar(ctx, car, time);
+  if (player.driftAmount > 0.42 && race.phase === 'racing') {
+    ctx.fillStyle = '#ffd54f'; ctx.font = '900 30px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.strokeStyle = 'rgba(10,38,52,0.85)'; ctx.lineWidth = 5;
+    ctx.strokeText('DRIFT!', player.x, player.y + 56);
+    ctx.fillText('DRIFT!', player.x, player.y + 56);
+  }
+  ctx.restore();
   drawHud(ctx, race, player, cars);
+  if (camera.zoom > 1.05) drawMinimap(ctx, circuit, cars, player);
   if (paused) {
     ctx.fillStyle = 'rgba(10,38,52,0.75)';
     ctx.beginPath(); ctx.roundRect(520, 340, 240, 84, 18); ctx.fill();

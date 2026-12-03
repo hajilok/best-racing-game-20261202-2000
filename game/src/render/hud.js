@@ -49,18 +49,18 @@ export function drawHud(ctx, race, player, cars) {
 
   // Live order tower in the infield, clear of the road.
   ctx.textAlign = 'left';
-  panel(ctx, 786, 404, 196, 206);
+  panel(ctx, 1028, 116, 234, 206);
   ctx.fillStyle = '#ffd54f'; ctx.font = '900 18px system-ui, sans-serif';
-  ctx.fillText('RACE ORDER', 802, 432);
+  ctx.fillText('RACE ORDER', 1044, 144);
   (race.ranked || cars).forEach((car, i) => {
-    const y = 460 + i * 26;
+    const y = 172 + i * 26;
     ctx.fillStyle = car.style.body;
-    ctx.beginPath(); ctx.roundRect(802, y - 14, 18, 17, 4); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(1044, y - 14, 18, 17, 4); ctx.fill();
     ctx.fillStyle = car.isPlayer ? '#ffd54f' : '#fff8e1';
     ctx.font = car.isPlayer ? '900 19px system-ui, sans-serif' : '700 18px system-ui, sans-serif';
-    ctx.fillText(`${i + 1}. ${car.style.name}`, 828, y);
+    ctx.fillText(`${i + 1}. ${car.style.name}`, 1070, y);
     ctx.textAlign = 'right'; ctx.font = '700 15px system-ui, sans-serif'; ctx.fillStyle = '#b2dfdb';
-    ctx.fillText(car.finished ? 'FIN' : `L${Math.min(TOTAL_LAPS, car.lap)}`, 966, y);
+    ctx.fillText(car.finished ? 'FIN' : `L${Math.min(TOTAL_LAPS, car.lap)}`, 1246, y);
     ctx.textAlign = 'left';
   });
 
@@ -91,10 +91,6 @@ export function drawHud(ctx, race, player, cars) {
     ctx.fillText(`FINISH — ${place}${suffixF} PLACE!`, 640, 732);
     ctx.fillStyle = '#37474f'; ctx.font = '800 20px system-ui, sans-serif';
     ctx.fillText(`Race ${formatRaceTime(race.raceTime)} · Best lap ${formatRaceTime(race.bestLap)} · Press R to race again`, 640, 762);
-  }
-  if (player.driftAmount > 0.42 && race.phase === 'racing') {
-    ctx.fillStyle = '#ffd54f'; ctx.font = '900 30px system-ui, sans-serif';
-    ctx.fillText('DRIFT!', player.x - 66, player.y + 52);
   }
   if (player.offTrack && race.phase === 'racing') {
     ctx.fillStyle = '#fff8e1'; ctx.font = '900 20px system-ui, sans-serif';

@@ -6,7 +6,9 @@
 
 A complete top-down circuit racer on a volcanic island: the Lagoon Straight,
 Lighthouse Bend, the Ember Hairpin and the Palm Esses, all on one memorable
-loop you can read at a glance. You start last of six. The field brakes for
+loop you can read at a glance. The start grid shows the whole island, then
+the chase camera dives in behind your car for the race while a live minimap
+keeps the full circuit and every rival on screen. You start last of six. The field brakes for
 corners, defends lanes, drifts, scrapes, and rubber-bands gently so the pack
 stays close for the whole race — brake early for the hairpin or watch Mira,
 Sol, Vesk, Pina and Oro drive away.
@@ -29,4 +31,5 @@ split by job: `track/island-circuit.js` (centreline + corner speed limits),
 `cars/car-physics.js` (drift model), `cars/ai-field.js` (rivals +
 rubber-banding), `race/laps-and-finish.js`, `race/shot-scenes.js`,
 `render/track-view.js`, `render/cars-and-effects.js`, `render/hud.js`,
+`render/chase-camera.js` (chase camera + minimap),
 `input/keyboard-mouse.js`, `audio/engine-sound.js`, wired up in `main.js`.
